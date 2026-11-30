@@ -8,7 +8,7 @@ Railyard's guide to the whole workflow, and to choosing between this command lin
 Nautobot app, is [NetBox & Nautobot](https://railyard.sh/docs/netbox-nautobot) in the Railyard documentation.
 
 > Status: **early development (0.2).** Import and export work with NetBox 4.0 to 4.6 and Nautobot 2.0 to 2.4
-> (see [Supported versions](#supported-versions)).
+> (see [Supported versions](https://github.com/railyard-sh/railyard-sync#supported-versions)).
 
 ## What it does
 
@@ -33,20 +33,21 @@ Railyard project ──► NetBox / Nautobot sync document (a Railyard deliverab
   go past it is refused with an upgrade message; it never imports part of a site silently.
 - **Export an estate into NetBox:** create and update the estate's sites, locations, racks, device
   types, devices, ports and cables in NetBox, touching only the objects the export created (see
-  [Exporting to NetBox](#exporting-to-netbox)).
+  [Exporting to NetBox](https://github.com/railyard-sh/railyard-sync#exporting-to-netbox)).
 
 ## Usage
 
-railyard-sync is not on PyPI yet. Install a release from GitHub (Python 3.12 or later; pip needs `git`):
+Install it from PyPI (Python 3.12 or later):
 
 ```bash
-pipx install "git+https://github.com/railyard-sh/railyard-sync@v0.2.1"
+pipx install railyard-sync
 # or, into a virtualenv:
-pip install "railyard-sync @ git+https://github.com/railyard-sh/railyard-sync@v0.2.1"
+pip install railyard-sync
 ```
 
-Without `git`, install the release's source archive instead:
-`pip install https://github.com/railyard-sh/railyard-sync/archive/refs/tags/v0.2.1.tar.gz`.
+From source, install a release tag from GitHub (pip needs `git`):
+`pip install "railyard-sync @ git+https://github.com/railyard-sh/railyard-sync@v0.2.2"`, or its source archive:
+`pip install https://github.com/railyard-sh/railyard-sync/archive/refs/tags/v0.2.2.tar.gz`.
 
 ```bash
 export NETBOX_TOKEN=…        # a read-only NetBox API token
@@ -165,7 +166,7 @@ differs on export:
   enabled for what uses it (a role for devices, a location type for racks), the objects that need it are
   reported as conflicts rather than written. Design tags are created enabled for racks and devices; an
   existing tag that is not is left off those objects, with a warning.
-- **Versions.** See [Supported versions](#supported-versions).
+- **Versions.** See [Supported versions](https://github.com/railyard-sh/railyard-sync#supported-versions).
 - **A paid deliverable on hosted Railyard**, like the NetBox document.
 
 ## Supported versions

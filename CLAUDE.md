@@ -203,3 +203,10 @@ network: the Railyard client and the NetBox loader take an injected session (`te
 British spelling in user-facing text. With `RAILYARD_BIN` set to a built Railyard CLI
 (`cd ../railyard/backend && go build -o /tmp/railyard ./cmd/railyard`) the end-to-end tests also check the
 saved estate with Railyard's loader and export it back out through the real `netbox-sync` document.
+
+## Release
+
+Published to PyPI as `railyard-sync` by `.github/workflows/release.yml` (PyPI Trusted Publishing, environment `pypi`)
+when a tag `v<version>` is pushed; the tag must equal `pyproject.toml`'s version or the build stops. Bump the version,
+merge, then tag the merge commit and push the tag. Running the workflow by hand publishes to TestPyPI (environment
+`testpypi`). Then move the plugins' `railyard-sync>=…,<…` range if they need the new release.
