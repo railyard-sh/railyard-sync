@@ -1,5 +1,6 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+# setuptools 77 writes the SPDX licence expression (PEP 639) PyPI shows.
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,13 +9,32 @@ version = "0.2.1"
 description = "Sync Railyard estates with NetBox and Nautobot: import a DCIM site as a re-importable Railyard baseline, and the shared core of the Railyard NetBox and Nautobot plugins."
 readme = "README.md"
 requires-python = ">=3.12"
-license = { text = "Apache-2.0" }
-authors = [{ name = "Railyard" }]
-keywords = ["railyard", "netbox", "nautobot", "dcim", "diffsync", "ssot"]
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Railyard Tech Ltd", email = "support@railyard.sh" }]
+keywords = [
+  "railyard",
+  "netbox",
+  "nautobot",
+  "dcim",
+  "data-center",
+  "datacenter",
+  "diffsync",
+  "ssot",
+  "network-automation",
+  "infrastructure-as-code",
+]
 classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
   "Intended Audience :: System Administrators",
-  "License :: OSI Approved :: Apache Software License",
+  "Intended Audience :: Telecommunications Industry",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
   "Programming Language :: Python :: 3.12",
+  "Topic :: System :: Networking",
+  "Topic :: System :: Systems Administration",
 ]
 # Lower bounds are security floors; upper bounds stop an untested major release arriving silently.
 # - requests 2.32.4 fixes CVE-2024-35195 and CVE-2024-47081.
@@ -42,9 +62,10 @@ dev = [
 railyard-sync = "railyard_sync.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/railyard-sh/railyard-sync"
+Homepage = "https://railyard.sh"
+Documentation = "https://railyard.sh/docs/netbox-nautobot"
 Source = "https://github.com/railyard-sh/railyard-sync"
-Railyard = "https://railyard.sh"
+Issues = "https://github.com/railyard-sh/railyard-sync/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
