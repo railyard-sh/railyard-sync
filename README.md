@@ -46,8 +46,8 @@ pip install railyard-sync
 ```
 
 From source, install a release tag from GitHub (pip needs `git`):
-`pip install "railyard-sync @ git+https://github.com/railyard-sh/railyard-sync@v0.2.1"`, or its source archive:
-`pip install https://github.com/railyard-sh/railyard-sync/archive/refs/tags/v0.2.1.tar.gz`.
+`pip install "railyard-sync @ git+https://github.com/railyard-sh/railyard-sync@v0.2.2"`, or its source archive:
+`pip install https://github.com/railyard-sh/railyard-sync/archive/refs/tags/v0.2.2.tar.gz`.
 
 ```bash
 export NETBOX_TOKEN=…        # a read-only NetBox API token
