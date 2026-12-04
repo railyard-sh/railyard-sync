@@ -53,7 +53,7 @@ from ..dcim_http import NETBOX, APIError, RESTClient
 from . import models
 from .devicetype_library import DeviceTypeLibrary
 from .mappings import slugify
-from .ownership import COMPONENT_TYPES, OwnershipMixin, OwnershipReport
+from .ownership import COMPONENT_TYPES, OwnershipMixin, OwnershipReport, use_dcim_spellings
 
 log = logging.getLogger(__name__)
 
@@ -1140,9 +1140,26 @@ class NetBoxRESTAdapter(OwnershipMixin, Adapter):
         def new(type_name: str) -> list:
             return [m for m in source.get_all(type_name) if not self._owns(m)]
 
+        # A shared manufacturer or role is found by name, then by slug: under another spelling the sync uses the
+        # DCIM's (use_dcim_spellings), so what it creates reads back as the document names it.
+        spelled = {"manufacturer": {}, "device_role": {}}
+
+        def shared(model_type: str, model) -> None:
+            found = self.find(model_type, model.name)
+            if found is None:
+                return
+            label = model_type.replace("_", " ")
+            if found["name"] != model.name:
+                spelled[model_type][model.name] = found["name"]
+                reference(model, f"{label} {found['name']} (Railyard: {model.name})")
+            else:
+                reference(model, f"{label} {model.name}")
+
         for m in new("manufacturer"):
-            if self.find("manufacturer", m.name) is not None:
-                reference(m, f"manufacturer {m.name}")
+            shared("manufacturer", m)
+        for role in new("device_role"):
+            shared("device_role", role)
+        use_dcim_spellings(source, manufacturers=spelled["manufacturer"], roles=spelled["device_role"])
         for dt in new("device_type"):
             mfr = self.find("manufacturer", dt.manufacturer)
             if mfr is None:
@@ -1152,9 +1169,6 @@ class NetBoxRESTAdapter(OwnershipMixin, Adapter):
             elif dt.slug and self.client.first(ENDPOINT["device_type"], manufacturer_id=mfr["id"], slug=dt.slug):
                 skipped_types.add((dt.manufacturer, dt.model))
                 conflict(dt, f"device type {dt.manufacturer} {dt.model}: slug {dt.slug!r} is used by another type")
-        for role in new("device_role"):
-            if self.find("device_role", role.name) is not None:
-                reference(role, f"device role {role.name}")
         for site in new("site"):
             if self.find("site", site.name) is not None:
                 reference(site, f"site {site.name}")

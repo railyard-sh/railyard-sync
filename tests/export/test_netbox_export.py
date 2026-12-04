@@ -653,3 +653,27 @@ def test_a_0u_device_type_is_created_0u():
     assert sync(nb).ok
     assert nb.one("dcim/device-types", model="PDU1")["u_height"] == 0
     assert sync(nb).diff["update"] == 0
+
+
+def test_a_shared_role_or_manufacturer_spelled_otherwise_settles():
+    """NetBox finds a shared role or manufacturer by name, then by slug, so Railyard's "leaf" uses the operator's
+    "Leaf". The sync then names it as NetBox does: compared as Railyard spells it, every later run "updated"
+    every device with that role for ever, and the device types it created under the manufacturer read as stale."""
+    nb = FakeNetBox()
+    role = nb.add("dcim/device-roles", name="Leaf", slug="leaf", color="9e9e9e", description="operator's")
+    mfr = nb.add("dcim/manufacturers", name="ACME", slug="acme", description="operator's")
+
+    first = sync(nb)
+    assert first.ok, first.errors
+    referenced = "\n".join(first.referenced)
+    assert "device role Leaf (Railyard: leaf)" in referenced and "manufacturer ACME (Railyard: Acme)" in referenced
+    ours = nb.tagged("dcim/devices", owner())
+    assert [d["name"] for d in ours if d["role"] == role], "the leaf switch uses the operator's role"
+    assert {t["manufacturer"] for t in nb.tagged("dcim/device-types", owner())} == {mfr}
+    for endpoint, obj_id, name in (("dcim/device-roles", role, "Leaf"), ("dcim/manufacturers", mfr, "ACME")):
+        assert (nb.objects[endpoint][obj_id]["name"], nb.objects[endpoint][obj_id]["tags"]) == (name, [])
+
+    again = sync(nb, allow_deletes=True)
+    assert again.ok, again.errors
+    assert (again.diff["create"], again.diff["update"], again.diff["delete"]) == (0, 0, 0), again.diff
+    assert not again.kept
