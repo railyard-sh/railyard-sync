@@ -75,7 +75,10 @@ untagged objects. Front ports: `rear_port` up to 4.4, a `rear_ports` list from 4
 named with an alias an earlier document gave them (`"A [<sha256(railyard id)[:10]>]"`; Railyard now aliases a name only
 where it repeats within a site) are renamed in place (`OwnershipMixin.detect_place_renames`, on targets that set
 `renames_places`; the NetBox plugin's ORM target needs the same before it sets it). Sections of the document this
-package does not read (console ports) are a warning only when they have rows. Fixtures in
+package does not read (console ports) are a warning only when they have rows. A shared manufacturer or role
+found by slug under another spelling (Railyard `leaf`, NetBox `Leaf`) is named as NetBox spells it in the
+document before the diff (`ownership.use_dcim_spellings`; the NetBox plugin applies the same rule), or every
+later run "updated" its devices. Fixtures in
 `tests/fixtures/sync/` come from `railyard export --format netbox-sync` (`make_documents.py`); tests run
 against `tests/export/fake_netbox_rest.py`.
 

@@ -20,6 +20,9 @@ when synced by another:
     to November 2026 Railyard's NetBox document added that alias to a location or rack name repeated anywhere
     in the estate; it now adds it only when the name repeats within the site, so most such names lost it.
 
+- :func:`use_dcim_spellings`: once a shared manufacturer or device role is used as it is under another spelling
+  (NetBox finds it by name, then by slug: Railyard's ``Leaf`` is the operator's ``leaf``), the document names
+  it as the DCIM does, so later runs compare like with like.
 - :func:`planned_changes` and :func:`change_lines`: a diff (plus renames and deletes) as counts per object type
   and as one line per object.
 """
@@ -181,6 +184,30 @@ class OwnershipMixin:
                     moved.append(copy(model, **changes))
         for model in moved:
             self._add(model)
+
+
+def use_dcim_spellings(source, *, manufacturers: dict[str, str], roles: dict[str, str]) -> None:
+    """Name shared manufacturers and device roles in ``source`` as the DCIM spells them.
+
+    ``manufacturers`` and ``roles`` map the document's name to the DCIM's, for shared objects the target found
+    under another spelling (by slug) and uses as they are. A device created with such a role or manufacturer is
+    read back with the DCIM's name, so compared as Railyard spells it every later run "updated" it for ever,
+    and a device type created under the manufacturer was never seen as the sync's own (it read as stale). The
+    document's device types are re-keyed (manufacturer is part of their key) and its devices' ``manufacturer``
+    and ``role`` follow. A re-key that would collide with a type already in the document is left alone.
+    """
+    if manufacturers:
+        for dt in list(source.get_all("device_type")):
+            name = manufacturers.get(dt.manufacturer)
+            if name is None or source.get_or_none("device_type", {"manufacturer": name, "model": dt.model}):
+                continue
+            source.remove(dt)
+            dt.manufacturer = name
+            source.add(dt)
+    if manufacturers or roles:
+        for dev in source.get_all("device"):
+            dev.manufacturer = manufacturers.get(dev.manufacturer, dev.manufacturer)
+            dev.role = roles.get(dev.role, dev.role)
 
 
 def planned_changes(diff, renames: int, deletes: list, place_renames: list | tuple = ()) -> dict[str, dict[str, int]]:
